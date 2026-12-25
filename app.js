@@ -97,7 +97,7 @@ function trades() {
   if (!c.length) return put($("#ts"), "No trade has closed yet.");
   put($("#ts"), `Since ${day(START)}: ${wins} won, ${c.length - wins} liquidated. ${usd(s.burnedUsd)} of profit burned ${pct(1 - s.supply / SUPPLY)} of all coins, and ${usd(s.lostUsd)} was lost.`);
   const rec = c.slice(0, 40).reverse();
-  html($("#rec"), rec.map(t => `<i class="${t.kind}"></i>`).join(""));
+  html($("#rec"), rec.map((t, i) => `<i class="${t.kind}" style="--i:${i}"></i>`).join(""));
   $("#rec").setAttribute("aria-label", "Results, oldest first: " + rec.map(t => t.kind === "win" ? "won" : "lost").join(", "));
   html($("#tb"), `<div class="tr hd"><span>#</span><span></span><span>What happened</span><span class="n">Stake</span><span class="n">Result</span><span class="n">Coins burned</span></div>` +
     c.slice(0, showAll ? c.length : 8).map(t => `<div class="tr"><span class="i">${t.n}</span><b>${t.kind === "win" ? "Won" : "Liquidated"}</b><span class="w">SOL ${sol(t.entry)} to ${sol(t.exit)} in ${lasted(t)}</span><span class="n s">${usd(t.stake)}</span><span class="n p">${signed(t.pnl)}</span><span class="n c">${t.coins ? coins(t.coins) : "none"}<i> burned</i></span></div>`).join(""));
@@ -151,6 +151,7 @@ if (CONFIG.coin) {
 $("#mv").addEventListener("input", whatIf);
 $("#more").addEventListener("click", () => { showAll = true; trades(); });
 addEventListener("resize", draw);
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add("seen"); o.disconnect(); } }, { threshold: 0.6 }).observe($("#rec"));
 const feed = Feed.create(START, render);
 feed.start();
 setInterval(() => { if (!document.hidden) render(); }, 1000);

@@ -22,7 +22,7 @@
 <p id="note">Simulation. The SOL price is real. The coin, the wallet and the trades are not.</p>
 <header class="wrap top">
   <a class="logo" href="#top" aria-label="Margin"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="#000" stroke-width="2.5"/></svg>Margin</a>
-  <nav><a href="#whatif">What if</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
+  <nav><a href="#how">How it works</a><a href="#whatif">What if</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
 </header>
 <main id="top">
   <section class="wrap hero">
@@ -46,6 +46,31 @@
   <section class="wrap ends">
     <div><h2>If it wins</h2><b id="w1"></b><p id="w2"></p></div>
     <div><h2>If it's liquidated</h2><b id="l1"></b><p id="l2"></p></div>
+  </section>
+
+  <section id="how">
+    <div class="wrap ruled intro">
+      <h2>How one trade works</h2>
+      <p class="sub">Scroll to run an example wallet through a win, then rewind it into a loss.</p>
+      <button id="play" type="button" hidden>Play the animation</button>
+    </div>
+    <div class="track">
+      <div class="scene">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><div class="wrap">
+        <ol>
+          <li class="step"><h3>Fees fill the wallet.</h3><p>Every trade of the coin pays a creator fee. Say the wallet has collected <span data-x="wallet"></span>.</p></li>
+          <li class="step"><h3>Part of it goes on a trade.</h3><p>It stakes <span data-r="share"></span> of the wallet. The rest stays put, so one bad trade can't empty it.</p></li>
+          <li class="step"><h3>Borrowing makes it <span data-r="lev"></span>x.</h3><p>A <span data-x="stake"></span> stake now controls <span data-x="size"></span> of SOL. Gains and losses grow just as much.</p></li>
+          <li class="step"><h3>Then SOL decides.</h3><p>Every 1% move in SOL moves the stake <span data-r="lev"></span>%. Up <span data-r="tp"></span>% wins. Down <span data-r="liq"></span>% is liquidation.</p></li>
+          <li class="step"><h3>A win burns coins.</h3><p>The <span data-x="stake"></span> stake goes home. The <span data-x="profit"></span> profit buys the coin, and every coin it buys is destroyed.</p></li>
+          <li class="step"><h3>A loss takes the stake.</h3><p>Rewind, and let SOL fall instead. At −<span data-r="liq"></span>% the trade is closed by force and all <span data-x="stake"></span> is gone.</p></li>
+          <li class="step"><h3>Then it goes again.</h3><p>The next trade opens on the hour, with <span data-r="share"></span> of what's left. The trade at the top of this page is doing this now, on the real SOL price.</p></li>
+        </ol>
+        <div class="steps" role="group" aria-label="Jump to a step"><button type="button">Fees</button><button type="button">Stake</button><button type="button">Leverage</button><button type="button">Price</button><button type="button">Win</button><button type="button">Loss</button><button type="button">Again</button></div>
+        </div></div>
+      </div>
+    </div>
   </section>
 
   <section class="wrap ruled" id="whatif">
@@ -80,5 +105,6 @@
 <script src="sim.js"></script>
 <script src="feed.js"></script>
 <script src="app.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

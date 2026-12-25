@@ -58,6 +58,36 @@ output{display:inline-block;font-weight:600;min-width:3.6em;text-align:center}
 #wr{min-height:4.5em;color:var(--dim)}
 #wr b{display:block;color:#000;font-size:30px;line-height:1.3;letter-spacing:-.03em;font-weight:600}
 
+/* How one trade works. Without .live (reduced motion, no script) it is a plain list. */
+#play{margin-top:20px}
+#how .intro{padding-bottom:28px}
+#how ol{list-style:none;padding:0}
+#how h3{font-size:42px;line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
+#how .step p{margin-top:14px;font-size:18px;text-wrap:pretty}
+#how:not(.live) .scene>canvas,#how:not(.live) .steps{display:none}
+#how:not(.live) .step{padding:28px 0;border-top:1px solid var(--hair)}
+#how:not(.live) .step p{max-width:36em;color:var(--dim)}
+#how .step canvas{display:block;width:100%;height:400px;margin-top:20px}
+.live .scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#fff;isolation:isolate}
+.live .scene>canvas{position:absolute;inset:0;width:100%;height:100%}
+/* White text in difference mode: black on the page, white once the floor covers it. */
+.live .over{position:absolute;inset:0;color:#fff;mix-blend-mode:difference}
+.live .over .wrap{position:relative;height:100%}
+.live .step{position:absolute;left:0;top:50%;width:340px;height:0;pointer-events:none;will-change:transform,opacity}
+.live .step h3{margin-top:-110px}
+.live .steps{position:absolute;left:0;right:0;bottom:26px;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.live .steps button{position:relative;background:none;border:0;color:#fff;opacity:.62;text-align:left;padding:10px 0 0;height:44px;font-size:14px;font-weight:500}
+.live .steps button:hover,.live .steps button[aria-current=step]{opacity:1}
+.live .steps button:focus-visible{outline-color:#fff}
+.live .steps button::before,.live .steps button::after{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:#fff;opacity:.3}
+.live .steps button::after{opacity:1;transform:scaleX(var(--p,0));transform-origin:left}
+
+body:not(.loading) #chart{animation:reveal 1.3s cubic-bezier(.5,0,.1,1)}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#rec i{transition:scale .5s cubic-bezier(.3,.7,.2,1);transition-delay:calc(var(--i)*45ms)}
+#rec .win{transform-origin:bottom}#rec .loss{transform-origin:top}
+#rec:not(.seen) i{scale:1 0}
+
 #rec{display:flex;align-items:center;gap:4px;height:92px;margin-top:28px}
 #rec i{flex:0 1 18px;height:44px}
 #rec .win{border:1.5px solid #000;transform:translateY(-22px)}
@@ -79,6 +109,12 @@ footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid 
 @media (max-width:900px){
   .hero{grid-template-columns:minmax(0,1fr);gap:28px}.pnl{text-align:left}
 }
+@media (max-width:860px){
+  .live .step{top:26px;width:100%;height:auto}.live .step h3{margin-top:0}
+  #how h3{font-size:32px}#how .step p{font-size:16px;margin-top:10px}
+  .live .steps{bottom:14px;gap:5px}.live .steps button{font-size:0}
+  #how .step canvas{height:310px}
+}
 @media (max-width:640px){
   .wrap{width:calc(100% - 36px)}
   .top{height:64px}nav{gap:16px}nav a:not(#xl){display:none}
@@ -92,4 +128,4 @@ footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid 
   .tr .i{display:none}.tr .p{order:1}.tr .w{order:2;font-size:14px}.tr .c{order:3;font-size:14px;color:var(--dim)}.tr .s{display:none}.tr .c i{display:inline}
   dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){#rec:not(.seen) i{scale:none}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
