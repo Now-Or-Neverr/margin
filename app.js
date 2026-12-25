@@ -58,7 +58,7 @@ function draw() {
     <path d="M0 ${top}H${W}" stroke="#000" stroke-width="2"/>
     <text x="${pad}" y="${top - 15}">Take profit ${sol(p.tp)}</text>
     <path d="M0 ${ey}H${W}" stroke="#bbb" stroke-dasharray="2 5"/>
-    <text x="${W - pad}" y="${ey - 8}" text-anchor="end" fill="#616161">Entry ${sol(p.entry)}</text>
+    <text x="${W - pad}" y="${W < 640 ? top - 15 : ey - 8}" text-anchor="end" fill="#616161">Entry ${sol(p.entry)}</text>
     <rect y="${floor}" width="${W}" height="${H - floor}"/>
     <text x="${pad}" y="${floor + 38}" fill="#fff">Liquidation ${sol(p.liq)}</text>
     <path d="${path}" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
@@ -156,3 +156,7 @@ const feed = Feed.create(START, render);
 feed.start();
 setInterval(() => { if (!document.hidden) render(); }, 1000);
 setInterval(() => { if (!document.hidden) loadLine(); }, 60000);
+if (document.documentElement.classList.contains("still")) {
+  $("#motion").hidden = false;
+  $("#motion button").addEventListener("click", () => { try { localStorage.motion = "on"; } catch { /* lasts until the next visit */ } document.documentElement.classList.remove("still"); location.reload(); });
+}

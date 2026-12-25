@@ -17,12 +17,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script>if (matchMedia("(prefers-reduced-motion:reduce)").matches) { let on; try { on = localStorage.motion === "on"; } catch {} if (!on) document.documentElement.classList.add("still"); }</script>
 </head>
 <body class="loading">
-<p id="note">Simulation. The SOL price is real. The coin, the wallet and the trades are not.</p>
+<p id="note">Simulation. The market data is real. The coin, the wallet and the trades are not.</p>
+<p id="motion" hidden>Animations are off on this device. <button type="button">Turn them on</button></p>
 <header class="wrap top">
   <a class="logo" href="#top" aria-label="Margin"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="#000" stroke-width="2.5"/></svg>Margin</a>
-  <nav><a href="#how">How it works</a><a href="#whatif">What if</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
+  <nav><a href="#market">Live market</a><a href="#how">How it works</a><a href="#year">Past year</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
 </header>
 <main id="top">
   <section class="wrap hero">
@@ -43,16 +45,68 @@
   </div>
   <div class="wrap ctl"><span id="clock">Getting the SOL price…</span></div>
 
+  <section class="wrap" id="flow" aria-label="Where the money is right now">
+    <div class="pipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <ol>
+      <li><span>Creator fees</span><b id="f1">–</b><small>collected so far (assumed)</small></li>
+      <li><span>Wallet</span><b id="f2">–</b><small>ready for the next trade</small></li>
+      <li><span>Stake</span><b id="f3">–</b><small>on the open trade</small></li>
+      <li><span>Position</span><b id="f4">–</b><small>of SOL, at <span data-r="lev"></span>x</small></li>
+      <li><span>SOL</span><b id="f5">–</b><small id="f5s"></small></li>
+      <li><span>Burned</span><b id="f6">–</b><small id="f6s"></small></li>
+    </ol>
+  </section>
+
   <section class="wrap ends">
     <div><h2>If it wins</h2><b id="w1"></b><p id="w2"></p></div>
     <div><h2>If it's liquidated</h2><b id="l1"></b><p id="l2"></p></div>
+  </section>
+
+  <section id="market">
+    <div class="wrap">
+      <div class="mh"><h2>What this trade is up against</h2><p>Real SOL markets, live in your browser.</p></div>
+      <dl class="stats">
+        <div><dt>SOL, 24 hours</dt><dd id="chg">–</dd></div>
+        <div><dt>High to low, 24 hours</dt><dd id="rng">–</dd></div>
+        <div><dt>Open SOL positions</dt><dd id="oi">–</dd></div>
+        <div><dt>Futures traded, 24 hours</dt><dd id="hvol">–</dd></div>
+      </dl>
+      <div class="pane">
+        <h3>The orders in the way</h3>
+        <p id="dsay">Reading the order book.</p>
+        <div class="two"><div><b id="bids">–</b><span><i class="k full"></i>of buy orders before liquidation</span></div><div><b id="asks">–</b><span><i class="k hatch"></i>of sell orders before take profit</span></div></div>
+        <canvas id="depth" role="img" aria-label="Buy and sell orders on Coinbase between the liquidation and take profit prices"></canvas>
+      </div>
+      <div class="pane">
+        <h3>Every SOL trade, as it happens</h3>
+        <p>The last 90 seconds on Coinbase. Taller means bigger.</p>
+        <div class="two"><div><b id="tbuy">–</b><span><i class="k line"></i>bought</span></div><div><b id="tsell">–</b><span><i class="k full"></i>sold</span></div></div>
+        <canvas id="tape" role="img" aria-label="Live SOL trades on Coinbase, buys above the line and sells below"></canvas>
+      </div>
+      <div class="pair">
+        <div class="pane">
+          <h3>What it costs to wait</h3>
+          <p>Funding on Hyperliquid, every hour for 20 days. White above the line means longs pay.</p>
+          <div class="two"><div><b id="fday">–</b><span id="fdir">a day to stay open</span></div></div>
+          <canvas id="fund" role="img" aria-label="Hourly SOL funding rate over the last 20 days"></canvas>
+          <p id="fsay"></p>
+        </div>
+        <div class="pane">
+          <h3>Others who got liquidated</h3>
+          <p id="lsay">Reading liquidations.</p>
+          <div class="two"><div><b id="llong">–</b><span><i class="k full"></i>of longs</span></div><div><b id="lshort">–</b><span><i class="k line"></i>of shorts</span></div></div>
+          <canvas id="liqs" role="img" aria-label="Recent SOL liquidations on OKX, shorts above the line and longs below"></canvas>
+          <ul id="lrows"></ul>
+        </div>
+      </div>
+      <p class="src">Coinbase for orders and trades, Hyperliquid for funding, open positions and futures volume, OKX for liquidations. Each covers its own exchange, not the whole market.</p>
+    </div>
   </section>
 
   <section id="how">
     <div class="wrap ruled intro">
       <h2>How one trade works</h2>
       <p class="sub">Scroll to run an example wallet through a win, then rewind it into a loss.</p>
-      <button id="play" type="button" hidden>Play the animation</button>
     </div>
     <div class="track">
       <div class="scene">
@@ -71,6 +125,24 @@
         </div></div>
       </div>
     </div>
+  </section>
+
+  <section class="wrap ruled" id="year">
+    <h2>A year of real days</h2>
+    <p class="sub">What if a trade had opened on each of the last 365 days? Same rules, real SOL prices, simulated trades. Each square is a day.</p>
+    <dl class="stats">
+      <div><dt><i class="k line"></i>Won</dt><dd id="ywon">–</dd></div>
+      <div><dt><i class="k full"></i>Liquidated</dt><dd id="ylost">–</dd></div>
+      <div><dt>Average result per $100 staked</dt><dd id="yavg">–</dd></div>
+      <div><dt>Half ended within</dt><dd id="yhalf">–</dd></div>
+      <div><dt>Longest wait</dt><dd id="ylong">–</dd></div>
+    </dl>
+    <canvas id="days" role="img"></canvas>
+    <div class="pair">
+      <div><h3 id="yt"></h3><p id="ys"></p><ul class="rows" id="yrows"></ul></div>
+      <div><h3>More leverage lost more</h3><p>Average result per $100 staked over the past year, after fees and funding.</p><ul class="rows" id="lvrows"></ul></div>
+    </div>
+    <p class="src" id="ysrc"></p>
   </section>
 
   <section class="wrap ruled" id="whatif">
@@ -97,14 +169,18 @@
       <div><dt>One long on SOL, at <span data-r="lev"></span>x.</dt><dd>A 1% move in SOL moves the stake by <span data-r="lev"></span>%. When one trade ends, the next opens at the start of the next hour.</dd></div>
       <div><dt>It takes profit at +<span data-r="tp"></span>%.</dt><dd>All of the profit buys the coin, and those coins are burned. The stake goes back to the wallet.</dd></div>
       <div><dt>It gets liquidated at −<span data-r="liq"></span>%.</dt><dd>There is no stop loss. The whole stake is lost and nothing is burned.</dd></div>
-      <div><dt>What it can't do.</dt><dd>It can't predict SOL. Wins come more often, but a loss costs about twice what a win makes, so over time it has no edge, and trading and funding costs work against it. Its losses are real, and holding the coin gives you no claim on the wallet.</dd></div>
+      <div><dt>What it can't do.</dt><dd>It can't predict SOL. Wins come more often, but a loss costs about twice what a win makes, so over time it has no edge, and trading and funding costs work against it. Tested on the <a href="#year">past year</a> of real prices, the average trade lost money. Its losses are real, and holding the coin gives you no claim on the wallet.</dd></div>
     </dl>
   </section>
 </main>
+<div id="tip" role="status" hidden></div>
 <footer class="wrap"><span>Margin</span><span id="ft">Simulated trades. Not launched.</span></footer>
 <script src="sim.js"></script>
 <script src="feed.js"></script>
 <script src="app.js"></script>
+<script src="market.js"></script>
 <script src="story.js"></script>
+<script src="data/history.js"></script>
+<script src="year.js"></script>
 </body>
 </html>

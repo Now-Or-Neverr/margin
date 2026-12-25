@@ -58,10 +58,12 @@
       const ws = new WebSocket(WS);
       let last = Date.now();
       const dog = setInterval(() => { if (Date.now() - last > 30000) ws.close(); }, 5000);
-      ws.onopen = () => ws.send(JSON.stringify({ type: "subscribe", product_ids: ["SOL-USD"], channels: ["ticker"] }));
+      ws.onopen = () => ws.send(JSON.stringify({ type: "subscribe", product_ids: ["SOL-USD"], channels: ["ticker", "matches"] }));
       ws.onmessage = e => {
         last = Date.now();
         const m = JSON.parse(e.data);
+        // side is the resting order, so a trade against a "sell" is someone buying
+        if (m.type === "match") feed.onTrade?.(+m.price, +m.size, m.side === "sell", Date.parse(m.time));
         if (m.type === "ticker") tick(+m.price, Date.parse(m.time) / 1000);
       };
       ws.onclose = () => { clearInterval(dog); setTimeout(connect, 3000); };

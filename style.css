@@ -58,8 +58,72 @@ output{display:inline-block;font-weight:600;min-width:3.6em;text-align:center}
 #wr{min-height:4.5em;color:var(--dim)}
 #wr b{display:block;color:#000;font-size:30px;line-height:1.3;letter-spacing:-.03em;font-weight:600}
 
+#motion{text-align:center;padding:10px 20px;font-size:14px;border-bottom:1px solid var(--hair)}
+#motion button{height:auto;padding:0;background:none;border:0;color:#000;text-decoration:underline;text-underline-offset:3px}
+#tip{position:fixed;left:0;top:0;z-index:9;max-width:290px;padding:8px 12px;background:#fff;color:#000;border:1px solid #000;font-size:14px;line-height:1.4;pointer-events:none}
+
+/* Where the money is now */
+#flow{padding:40px 0 8px;container-type:inline-size}
+.pipe{position:relative;height:18px}
+.pipe::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:#000}
+.pipe i{position:absolute;left:0;top:4px;width:10px;height:10px;background:#000;animation:pipe 13.5s linear infinite;animation-delay:calc(var(--n)*-1.5s)}
+.pipe i:nth-child(2){--n:1}.pipe i:nth-child(3){--n:2}.pipe i:nth-child(4){--n:3}.pipe i:nth-child(5){--n:4}.pipe i:nth-child(6){--n:5}.pipe i:nth-child(7){--n:6}.pipe i:nth-child(8){--n:7}.pipe i:nth-child(9){--n:8}.pipe i:nth-child(1){--n:0}
+@keyframes pipe{0%{transform:translateX(0) scale(0)}3%{transform:translateX(3cqw) scale(1)}48%{transform:translateX(48cqw) scale(1)}52%{transform:translateX(52cqw) scale(1.8)}80%{transform:translateX(80cqw) scale(1.8);border-radius:0}84%{transform:translateX(84cqw) scale(1);border-radius:50%}96%{transform:translateX(96cqw) scale(1);border-radius:50%}100%{transform:translateX(98cqw) scale(0);border-radius:50%}}
+#flow ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:10px}
+#flow li>span{display:block;font-size:15px;font-weight:600}
+#flow b{display:block;font-size:26px;line-height:1.25;letter-spacing:-.03em;font-weight:600}
+#flow small{display:block;font-size:14px;line-height:1.4;color:var(--dim);text-wrap:balance}
+
+/* The live market */
+#market{background:#000;color:#fff;padding:72px 0 64px}
+#market .wrap>.pane,#market .pair{margin-top:64px}
+.mh p,.pane>p,.src{color:#a3a3a3}
+.mh p{margin-top:10px}
+#market h2{font-size:44px;letter-spacing:-.04em}
+.pane h3,#year h3{font-size:24px;line-height:1.2;letter-spacing:-.025em;font-weight:600}
+.pane>p{margin-top:6px;max-width:38em}
+.pane canvas{display:block;width:100%;height:150px;margin-top:20px;touch-action:pan-y}
+.pane #depth{height:300px}.pane #tape{height:190px}
+.pane.down canvas,.pane.down .two,.pane.down ul,.pane.down>p{display:none}
+.pane.down::after{content:attr(data-down);display:block;margin-top:10px;color:#a3a3a3}
+.stats{display:flex;flex-wrap:wrap;gap:24px 48px;margin-top:36px}
+.stats>div{display:block;padding:0;border:0}
+.stats dt{font-size:15px;font-weight:400;color:var(--dim)}
+#market .stats dt{color:#a3a3a3}
+.stats dd{font-size:34px;line-height:1.2;letter-spacing:-.035em;font-weight:600;color:inherit}
+.two{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}
+.two b{display:block;font-size:28px;line-height:1.2;letter-spacing:-.03em;font-weight:600}
+.two span{font-size:15px;color:#a3a3a3}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;border:1.5px solid currentColor}
+#market .k{color:#fff}#year .k{color:#000}
+.k.full{background:currentColor}.k.hatch{background:repeating-linear-gradient(135deg,#888 0 1px,transparent 1px 3px)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.pair .pane:last-child{min-width:0}
+#fsay{margin-top:16px}
+#lrows{list-style:none;padding:0;margin-top:14px;font-size:15px}
+#lrows li{display:grid;grid-template-columns:86px 60px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid #333;color:#a3a3a3}
+#lrows b{color:#fff;font-weight:600}
+#lrows .new{animation:flash 2.2s ease-out}
+@keyframes flash{from,25%{background:#fff;color:#000}}
+.src{font-size:14px;margin-top:48px;max-width:52em}
+
+/* A year of real days */
+#days{display:block;width:100%;height:380px;margin-top:32px;touch-action:pan-y}
+#year .pair{margin-top:56px}
+#year .pair p{color:var(--dim);margin-top:8px;min-height:3em}
+#year .src{color:var(--dim)}
+.rows{list-style:none;padding:0;margin-top:20px}
+.rows li{display:grid;grid-template-columns:48px 1fr 84px;gap:14px;align-items:center;height:38px;color:var(--dim)}
+.rows li>span:last-child{text-align:right;color:#000}
+.rows b{font-weight:500;color:#000}
+.rows .bar{position:relative;height:16px}
+.rows .bar i{position:absolute;inset:0 auto 0 0;width:var(--w);background:#000;transform-origin:left;transition:scale .8s cubic-bezier(.2,.8,.2,1) calc(var(--i)*70ms)}
+.rows:not(.seen) .bar i{scale:0 1}
+.still .rows .bar i{scale:none}
+.rows .bar u{position:absolute;top:-6px;bottom:-6px;width:2px;background:#000;outline:2px solid #fff}
+#lvrows i{background:#fff;border:1.5px solid #000}#lvrows .me i{background:#000}#lvrows .me b,#lvrows .me span{font-weight:700}
+
 /* How one trade works. Without .live (reduced motion, no script) it is a plain list. */
-#play{margin-top:20px}
 #how .intro{padding-bottom:28px}
 #how ol{list-style:none;padding:0}
 #how h3{font-size:42px;line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
@@ -115,7 +179,14 @@ footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid 
   .live .steps{bottom:14px;gap:5px}.live .steps button{font-size:0}
   #how .step canvas{height:310px}
 }
+@media (max-width:860px){
+  .pair{grid-template-columns:minmax(0,1fr);gap:56px}
+  #flow ol{grid-template-columns:repeat(3,1fr);gap:24px 16px}
+}
 @media (max-width:640px){
+  #flow ol{grid-template-columns:1fr 1fr}#market{padding:52px 0}#market h2{font-size:34px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:20px}.stats dd{font-size:28px}
+  .pane #depth{height:240px}#year .pair p{min-height:0}
   .wrap{width:calc(100% - 36px)}
   .top{height:64px}nav{gap:16px}nav a:not(#xl){display:none}
   h1{font-size:38px}h2{font-size:26px}
@@ -128,4 +199,6 @@ footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid 
   .tr .i{display:none}.tr .p{order:1}.tr .w{order:2;font-size:14px}.tr .c{order:3;font-size:14px;color:var(--dim)}.tr .s{display:none}.tr .c i{display:inline}
   dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
 }
-@media (prefers-reduced-motion:reduce){#rec:not(.seen) i{scale:none}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.still #rec:not(.seen) i{scale:none}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.still{scroll-behavior:auto}

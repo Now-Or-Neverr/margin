@@ -207,16 +207,10 @@
     const ctx = canvas.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); return ctx;
   }
 
-  // Reduced motion: the same scene as one still per step, with the option to play it.
+  // Reduced motion: the same scene as one still per step.
   function still() {
     const all = steps.map(s => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); s.append(c); return c; });
     const draw = () => all.forEach((c, i) => { const w = c.clientWidth, h = c.clientHeight; if (w) paint(fit(c, w, h), w, h, HOLDS[i], { x: 16, y: 16, w: w - 32, h: h - 32 }); });
-    const play = root.querySelector("#play");
-    play.hidden = false;
-    play.addEventListener("click", () => {
-      removeEventListener("resize", draw); all.forEach(c => c.remove()); play.hidden = true;
-      run(); root.scrollIntoView();
-    });
     document.fonts.ready.then(draw); addEventListener("resize", draw);
   }
 
@@ -261,5 +255,5 @@
   document.fonts.ready.then(() => { T = -1; wake(); });
   }
 
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) still(); else run();
+  if (document.documentElement.classList.contains("still")) still(); else run();
 })();
