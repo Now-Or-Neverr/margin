@@ -68,6 +68,7 @@ output{display:inline-block;font-weight:600;min-width:3.6em;text-align:center}
 .pipe::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:#000}
 .pipe i{position:absolute;left:0;top:4px;width:10px;height:10px;background:#000;animation:pipe 13.5s linear infinite;animation-delay:calc(var(--n)*-1.5s)}
 .pipe i:nth-child(2){--n:1}.pipe i:nth-child(3){--n:2}.pipe i:nth-child(4){--n:3}.pipe i:nth-child(5){--n:4}.pipe i:nth-child(6){--n:5}.pipe i:nth-child(7){--n:6}.pipe i:nth-child(8){--n:7}.pipe i:nth-child(9){--n:8}.pipe i:nth-child(1){--n:0}
+#flow.off .pipe i{animation-play-state:paused}
 @keyframes pipe{0%{transform:translateX(0) scale(0)}3%{transform:translateX(3cqw) scale(1)}48%{transform:translateX(48cqw) scale(1)}52%{transform:translateX(52cqw) scale(1.8)}80%{transform:translateX(80cqw) scale(1.8);border-radius:0}84%{transform:translateX(84cqw) scale(1);border-radius:50%}96%{transform:translateX(96cqw) scale(1);border-radius:50%}100%{transform:translateX(98cqw) scale(0);border-radius:50%}}
 #flow ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:10px}
 #flow li>span{display:block;font-size:15px;font-weight:600}

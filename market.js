@@ -162,13 +162,21 @@
   }
 
   // ---------- running it ----------
-  let raf = 0;
+  let raf = 0, taped = 0, settled = null;
   function wake() { if (!raf && !still) raf = requestAnimationFrame(loop); }
-  function loop() { raf = 0; let more = false; if (inView.has(dc)) more = depth() || more; if (inView.has(tc)) more = drawTape() || more; if (more && !document.hidden) wake(); }
+  function loop() { raf = 0; let more = false; const now = performance.now();
+    // The book only needs drawing while it changes shape. The tape creeps about 12 pixels a second, so 30 redraws a second is plenty.
+    if (inView.has(dc) && settled !== book) { if (depth()) more = true; else settled = book; }
+    if (inView.has(tc)) { more = true; if (now - taped > 30) { taped = now; drawTape(); } }
+    if (more && !document.hidden) wake();
+  }
+  // Once a panel has loaded, it only refreshes while this section is on or near the screen.
+  let near = false;
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; }, { rootMargin: "100%" }).observe(root);
   const every = (fn, ms, el, who) => {
     let last = 0, busy = false;
     const go = async () => {
-      if (busy || document.hidden || !feed.list.length || Date.now() - last < ms) return;
+      if (busy || document.hidden || (el && last && !near) || !feed.list.length || Date.now() - last < ms) return;
       busy = true;
       try { await fn(); last = Date.now(); el?.classList.remove("down"); } catch { last = Date.now() - ms + 8000; if (el) { el.classList.add("down"); el.dataset.down = `Can't reach ${who} right now. Trying again.`; } }
       busy = false;
@@ -178,7 +186,7 @@
   [dc, tc].forEach(c => eye.observe(c));
   every(loadBook, 15000, dc.closest(".pane"), "Coinbase"); every(loadFunding, 60000, fc.closest(".pane"), "Hyperliquid"); every(loadLiqs, 30000, lc.closest(".pane"), "OKX");
   let seeded = false; every(async () => { if (!seeded) { await seedTape(); seeded = true; } wake(); }, 5000);
-  every(async () => { flow(); dayStats(); tapeTotals(); if (still) { drawTape(); } }, 2000);
+  every(async () => { flow(); dayStats(); if (near) tapeTotals(); if (still && near) { drawTape(); } }, 2000);
   new ResizeObserver(() => { depth(); drawTape(); drawFund(); drawLiqs(); }).observe(root);
   document.addEventListener("visibilitychange", wake);
 })();

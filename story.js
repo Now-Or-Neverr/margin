@@ -201,8 +201,9 @@
   const words = { wallet: money(WALLET), stake: money(STAKE), size: money(STAKE * RULES.leverage), profit: money(PROFIT) };
   for (const e of root.querySelectorAll("[data-x]")) e.textContent = words[e.dataset.x];
 
+  let sharp = 2;  // canvas pixels per screen pixel; lowered if this device can't keep up
   function fit(canvas, w, h) {
-    const d = Math.min(2, devicePixelRatio || 1), cw = Math.round(w * d), ch = Math.round(h * d);
+    const d = Math.min(sharp, devicePixelRatio || 1), cw = Math.round(w * d), ch = Math.round(h * d);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     const ctx = canvas.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); return ctx;
   }
@@ -217,7 +218,7 @@
   function run() {
   root.classList.add("live");
   const track = root.querySelector(".track"), stage = root.querySelector(".scene"), canvas = stage.querySelector("canvas"), nav = [...root.querySelectorAll(".steps button")];
-  let W = 0, H = 0, box = null, T = -1, raf = 0, last = 0, seen = false;
+  let W = 0, H = 0, box = null, T = -1, raf = 0, last = 0, seen = false, slow = 0;
 
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight;
@@ -232,6 +233,8 @@
   function frame(now) {
     raf = 0;
     const goal = target(), dt = Math.min(64, now - last || 16); last = now;
+    slow = dt > 24 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 12 && sharp > 1) { sharp -= 0.5; slow = 0; }
     // Follow the scroll with a little weight, so wheel steps read as one movement.
     T = T < 0 ? goal : T + (goal - T) * (1 - Math.exp(-dt / 110));
     if (Math.abs(goal - T) < 0.0008) T = goal;

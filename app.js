@@ -151,6 +151,7 @@ if (CONFIG.coin) {
 $("#mv").addEventListener("input", whatIf);
 $("#more").addEventListener("click", () => { showAll = true; trades(); });
 addEventListener("resize", draw);
+new IntersectionObserver(([e]) => $("#flow").classList.toggle("off", !e.isIntersecting)).observe($("#flow"));
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add("seen"); o.disconnect(); } }, { threshold: 0.6 }).observe($("#rec"));
 const feed = Feed.create(START, render);
 feed.start();

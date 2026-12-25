@@ -7,17 +7,18 @@
   const date = i => new Date((D.from + i * 86400) * 1000), lo = Math.min(...D.price.filter(Boolean)), hi = Math.max(...D.price);
   const span = h => h <= 1 ? "within an hour" : h < 48 ? `in ${h} hours` : `in ${Math.round(h / 24)} days`;
   const p100 = v => (v < 0 ? "−" : "") + "$" + Math.abs(v).toFixed(2);
+  const months = D.days.map((_, i) => date(i).getUTCDate() === 1 && i < N - 14 ? date(i).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }) : "");
+  const iHi = D.price.indexOf(hi), iLo = D.price.indexOf(lo), wonEl = $("#ywon"), lostEl = $("#ylost");
   let W = 0, H = 0, cell = 0, PH = 0, P = still ? 1 : 0, hot = -1;
 
   function draw() {
     const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; cell = W / COLS; PH = W < 640 ? 130 : 190; H = PH + 26 + cell * 7 + 24;
-    c.style.height = H + "px"; if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
+    if (c._h !== H) { c._h = H; c.style.height = H + "px"; } if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
     const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = g.strokeStyle = "#000";
     const n = P * (N + 16), X = i => (i + .5) / 7 * cell, Y = v => 22 + (hi - v) / (hi - lo) * (PH - 34), sq = cell - Math.max(1.5, cell * .16);
     // The real price
     const last = Math.min(N - 1, n); g.beginPath(); for (let i = 0; i <= last; i++) if (D.price[i]) g.lineTo(X(i), Y(D.price[i])); g.lineWidth = W < 640 ? 1.5 : 2; g.lineJoin = "round"; g.stroke();
     g.font = '500 13px "Instrument Sans",system-ui,sans-serif';
-    const iHi = D.price.indexOf(hi), iLo = D.price.indexOf(lo);
     for (const [i, up] of [[iHi, 1], [iLo, 0]]) if (last >= i) { g.textAlign = X(i) < 60 ? "left" : X(i) > W - 60 ? "right" : "center"; g.fillText("$" + D.price[i].toFixed(0), X(i), Y(D.price[i]) + (up ? -8 : 18)); }
     // One square a day, dropping from the price it was opened at
     let won = 0, lost = 0;
@@ -30,15 +31,18 @@
     }
     // Months
     g.fillStyle = "#616161"; g.textAlign = "left"; g.font = '400 13px "Instrument Sans",system-ui,sans-serif';
-    for (let i = 0, m = 0; i < N; i++) if (date(i).getUTCDate() === 1 && i < N - 14) { if (W > 640 || m % 3 === 0) g.fillText(date(i).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), Math.floor(i / 7) * cell, H - 5); m++; }
-    put($("#ywon"), String(won)); put($("#ylost"), String(lost));
+    for (let i = 0, m = 0; i < N; i++) if (months[i]) { if (W > 640 || m % 3 === 0) g.fillText(months[i], Math.floor(i / 7) * cell, H - 5); m++; }
+    put(wonEl, String(won)); put(lostEl, String(lost));
   }
 
-  let raf = 0;
+  let raf = 0, seen = false;
+  let drawn = -1;
   const goal = () => clamp((innerHeight * .82 - c.getBoundingClientRect().top) / (innerHeight * .72));
-  function step() { raf = 0; const t = goal(); P += (t - P) * .12; if (Math.abs(t - P) < .001) P = t; draw(); if (P !== t) wake(); }
+  function step() { raf = 0; const t = goal(); P += (t - P) * .12; if (Math.abs(t - P) < .001) P = t; if (P !== drawn) { drawn = P; draw(); } if (P !== t) wake(); }
   function wake() { if (!raf && !still) raf = requestAnimationFrame(step); }
-  addEventListener("scroll", () => { if (P !== goal()) wake(); }, { passive: true });
+  // Measuring the page on every scroll is slow, so only do it while the chart is near the screen.
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }, { rootMargin: "20%" }).observe(c);
+  addEventListener("scroll", () => { if (seen) wake(); }, { passive: true });
   c._redraw = () => draw();
   hover(c, (x, y) => {
     const row = Math.floor((y - PH - 26) / cell), i = row >= 0 && row < 7 ? Math.floor(x / cell) * 7 + row : y < PH ? Math.round(x / cell * 7 - .5) : -1, d = D.days[i]; hot = d ? i : -1;
