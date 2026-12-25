@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin</title>
+<meta name="description" content="A coin with one trade always open. Wins buy it back and burn it. Losses get liquidated.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<p id="note">Simulation. The SOL price is real. The coin, the wallet and the trades are not.</p>
+<header class="wrap top">
+  <a class="logo" href="#top" aria-label="Margin"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="#000" stroke-width="2.5"/></svg>Margin</a>
+  <nav><a href="#whatif">What if</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
+</header>
+<main id="top">
+  <section class="wrap hero">
+    <div>
+      <h1>A coin with one trade always open.</h1>
+      <p class="sub">Creator fees hold a <span data-r="lev"></span>x long on SOL. When it wins, the profit buys the coin and burns it. When it loses, the stake is gone and it starts again.</p>
+    </div>
+    <div class="pnl">
+      <span id="plabel">Open profit</span>
+      <strong id="pnl">–</strong>
+      <span id="pstake"></span>
+    </div>
+  </section>
+
+  <div class="stage">
+    <svg id="chart" role="img" aria-label="SOL price between the take profit line and the liquidation line"></svg>
+    <div id="end" aria-live="polite"><b></b><span></span></div>
+  </div>
+  <div class="wrap ctl"><span id="clock">Getting the SOL price…</span></div>
+
+  <section class="wrap ends">
+    <div><h2>If it wins</h2><b id="w1"></b><p id="w2"></p></div>
+    <div><h2>If it's liquidated</h2><b id="l1"></b><p id="l2"></p></div>
+  </section>
+
+  <section class="wrap ruled" id="whatif">
+    <h2>What if SOL moves?</h2>
+    <div class="wi">
+      <label for="mv">SOL moves <output id="mvo" for="mv"></output> from the entry price</label>
+      <input id="mv" type="range" min="-12" max="8" step="0.1" value="2">
+      <p id="wr"></p>
+    </div>
+  </section>
+
+  <section class="wrap ruled" id="trades">
+    <h2>Every trade</h2>
+    <p class="sub" id="ts"></p>
+    <div id="rec" role="img"></div>
+    <div class="tbl" id="tb"></div>
+    <button class="plain" id="more" type="button" hidden>Show all</button>
+  </section>
+
+  <section class="wrap ruled" id="rules">
+    <h2>The rules</h2>
+    <dl>
+      <div><dt>Creator fees fund it.</dt><dd>They go to one public wallet. Each trade stakes <span data-r="share"></span> of what the wallet has, so one loss can't empty it.</dd></div>
+      <div><dt>One long on SOL, at <span data-r="lev"></span>x.</dt><dd>A 1% move in SOL moves the stake by <span data-r="lev"></span>%. When one trade ends, the next opens at the start of the next hour.</dd></div>
+      <div><dt>It takes profit at +<span data-r="tp"></span>%.</dt><dd>All of the profit buys the coin, and those coins are burned. The stake goes back to the wallet.</dd></div>
+      <div><dt>It gets liquidated at −<span data-r="liq"></span>%.</dt><dd>There is no stop loss. The whole stake is lost and nothing is burned.</dd></div>
+      <div><dt>What it can't do.</dt><dd>It can't predict SOL. Wins come more often, but a loss costs about twice what a win makes, so over time it has no edge, and trading and funding costs work against it. Its losses are real, and holding the coin gives you no claim on the wallet.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="wrap"><span>Margin</span><span id="ft">Simulated trades. Not launched.</span></footer>
+<script src="sim.js"></script>
+<script src="feed.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
