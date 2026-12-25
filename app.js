@@ -95,7 +95,7 @@ function whatIf() {
 function trades() {
   const c = s.closed, wins = c.filter(t => t.kind === "win").length;
   if (!c.length) return put($("#ts"), "No trade has closed yet.");
-  put($("#ts"), `Since ${day(START)}: ${wins} won, ${c.length - wins} liquidated. ${usd(s.burnedUsd)} of profit burned ${pct(1 - s.supply / SUPPLY)} of all coins, and ${usd(s.lostUsd)} was lost.`);
+  put($("#ts"), `Since ${day(START)}: ${wins} won, ${c.length - wins} liquidated. ${usd(s.burnedUsd)} of profit burned ${pct(1 - s.supply / SUPPLY)} of all coins, and ${usd(s.lostUsd)} was lost. Coin counts assume a ${usd(Sim.COIN_CAP)} market cap.`);
   const rec = c.slice(0, 40).reverse();
   html($("#rec"), rec.map((t, i) => `<i class="${t.kind}" style="--i:${i}"></i>`).join(""));
   $("#rec").setAttribute("aria-label", "Results, oldest first: " + rec.map(t => t.kind === "win" ? "won" : "lost").join(", "));

@@ -67,6 +67,6 @@
       pnl: pos ? pnlAt(pos.stake, pos.entry, price) : 0 };
   }
 
-  const api = { replay, levels, pnlAt, RULES, SUPPLY, START, HOUR };
+  const api = { replay, levels, pnlAt, RULES, SUPPLY, COIN_CAP, START, HOUR };
   if (typeof module !== "undefined") module.exports = api; else root.Sim = api;
 })(this);

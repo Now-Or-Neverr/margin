@@ -158,7 +158,7 @@
     if (!s) return; const p = s.pos;
     roll($("#f1"), s.fees, usd); roll($("#f2"), s.wallet, usd); roll($("#f3"), p ? p.stake : 0, usd); roll($("#f4"), p ? p.stake * RULES.leverage : 0, usd);
     put($("#f5"), sol(s.price)); put($("#f5s"), p ? `${pct(1 - p.liq / s.price)} above liquidation` : "waiting for the next trade");
-    roll($("#f6"), SUPPLY - s.supply, coins); put($("#f6s"), `coins, bought with ${usd(s.burnedUsd)} of profit`);
+    roll($("#f6"), SUPPLY - s.supply, coins); put($("#f6s"), `coins, bought with ${usd(s.burnedUsd)} of profit at a ${usd(Sim.COIN_CAP)} market cap (assumed)`);
   }
 
   // ---------- running it ----------
