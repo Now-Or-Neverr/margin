@@ -4,8 +4,8 @@ const CONFIG = { coin: "", x: "" };
 const { RULES, SUPPLY, START, HOUR, pnlAt, levels } = Sim;
 
 const $ = s => document.querySelector(s);
-const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-const html = (el, v) => { if (el._h !== v) { el._h = v; el.innerHTML = v; } };
+const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+const html = (el, v) => { if (el && el._h !== v) { el._h = v; el.innerHTML = v; } };
 const whole = v => Math.round(Math.abs(v)).toLocaleString("en-US");
 const usd = v => "$" + whole(v);
 const signed = v => (Math.round(v) < 0 ? "−" : Math.round(v) > 0 ? "+" : "") + usd(v);
@@ -27,7 +27,7 @@ function lasted(t) {
 // The open trade gets the finest candles that cover it in one request.
 async function loadLine() {
   const p = s?.pos;
-  if (!p) return;
+  if (!p || !($("#chart") || $("#hero"))) return;
   const age = Date.now() / 1000 - p.openedAt, step = [60, 300, 900].find(x => age / x < 290);
   if (!step) { fine = { n: 0, line: [] }; return; }
   try {
@@ -42,9 +42,10 @@ function priceLine(p) {
   return [[p.openedAt, p.entry], ...l];
 }
 
-// ---------- the chart: price caught between the win line and the black floor ----------
+// ---------- flat version of the hero, only for browsers without 3D ----------
 function draw() {
-  const el = $("#chart"), W = el.clientWidth, H = el.clientHeight, p = s?.pos;
+  if (!document.documentElement.classList.contains("no3d")) return;
+  const el = $("#chart"), W = el?.clientWidth, H = el?.clientHeight, p = s?.pos;
   if (!p || !W) return;
   const pad = Math.max(18, (W - 1080) / 2), top = 44, floor = H - 64;
   const y = v => floor - (v - p.liq) / (p.tp - p.liq) * (floor - top);
@@ -69,7 +70,7 @@ function draw() {
 
 function hero() {
   const p = s.pos;
-  if (!p) return;
+  if (!p || !$("#w1")) return;
   put($("#plabel"), `Trade ${p.n}, open ${s.pnl < 0 ? "loss" : "profit"}`);
   put($("#pnl"), signed(s.pnl));
   put($("#pstake"), `on a ${usd(p.stake)} stake, SOL at ${sol(s.price)}`);
@@ -81,6 +82,7 @@ function hero() {
 }
 
 function whatIf() {
+  if (!$("#mv")) return;
   const p = s?.pos, m = +$("#mv").value / 100;
   if (!p) return;
   const text = (m < 0 ? "−" : m > 0 ? "+" : "") + pct(m);
@@ -93,6 +95,7 @@ function whatIf() {
 }
 
 function trades() {
+  if (!$("#tb")) return;
   const c = s.closed, wins = c.filter(t => t.kind === "win").length;
   if (!c.length) return put($("#ts"), "No trade has closed yet.");
   put($("#ts"), `Since ${day(START)}: ${wins} won, ${c.length - wins} liquidated. ${usd(s.burnedUsd)} of profit burned ${pct(1 - s.supply / SUPPLY)} of all coins, and ${usd(s.lostUsd)} was lost. Coin counts assume a ${usd(Sim.COIN_CAP)} market cap.`);
@@ -107,6 +110,7 @@ function trades() {
 // Between trades the result covers the chart until the next one opens.
 function between() {
   const box = $("#end"), t = s.closed[0], won = t?.kind === "win";
+  if (!box) return;
   box.classList.toggle("on", !s.pos);
   if (s.pos || !t) return;
   box.className = `on ${t.kind}`;
@@ -128,19 +132,20 @@ function render(status) {
   const age = (Date.now() - feed.at) / 1000;
   put($("#clock"), age < 90 ? `SOL is ${sol(s.price)}, live from Coinbase.` : `SOL price is ${plural(Math.round(age / 60), "minute")} old. Reconnecting.`);
   between(); draw(); hero(); whatIf(); trades();
+  window.onState?.(s);
   if (s.pos && s.pos.n !== had) loadLine();
 }
 
 // ---------- setup ----------
 const words = { lev: RULES.leverage, tp: RULES.takeProfit * 100, liq: Math.round(LIQ * 100), share: RULES.stakeShare === 0.5 ? "half" : pct(RULES.stakeShare, 0) };
 for (const e of document.querySelectorAll("[data-r]")) e.textContent = words[e.dataset.r];
-{
+if ($("#mv")) {
   // Slider track: black where it is liquidated, white where it is open, grey where it has won.
   const at = v => ((v + 12) / 20 * 100).toFixed(1) + "%", a = at(-LIQ * 100), b = at(RULES.takeProfit * 100);
-  $("#mv").style.setProperty("--track", `linear-gradient(90deg,#000 ${a},#fff ${a} ${b},#bbb ${b})`);
+  $("#mv").style.setProperty("--track", `linear-gradient(90deg,#000 ${a},#f0f1f2 ${a} ${b},#8a8e94 ${b})`);
 }
-if (CONFIG.x) { $("#xl").href = CONFIG.x; $("#xl").hidden = false; }
-if (CONFIG.coin) {
+if (CONFIG.x && $("#xl")) { $("#xl").href = CONFIG.x; $("#xl").hidden = false; }
+if (CONFIG.coin && $("#ca")) {
   const b = $("#ca"), label = `Copy ${CONFIG.coin.slice(0, 4)}…${CONFIG.coin.slice(-4)}`;
   b.hidden = false; b.textContent = label; put($("#ft"), CONFIG.coin);
   b.addEventListener("click", async () => {
@@ -148,11 +153,11 @@ if (CONFIG.coin) {
     setTimeout(() => { b.textContent = label; }, 1400);
   });
 }
-$("#mv").addEventListener("input", whatIf);
-$("#more").addEventListener("click", () => { showAll = true; trades(); });
+$("#mv")?.addEventListener("input", whatIf);
+$("#more")?.addEventListener("click", () => { showAll = true; trades(); });
 addEventListener("resize", draw);
 new IntersectionObserver(([e]) => $("#flow").classList.toggle("off", !e.isIntersecting)).observe($("#flow"));
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add("seen"); o.disconnect(); } }, { threshold: 0.6 }).observe($("#rec"));
+if ($("#rec")) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add("seen"); o.disconnect(); } }, { threshold: 0.6 }).observe($("#rec"));
 const feed = Feed.create(START, render);
 feed.start();
 setInterval(() => { if (!document.hidden) render(); }, 1000);

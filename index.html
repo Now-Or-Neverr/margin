@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margin</title>
 <meta name="description" content="A coin with one trade always open. Wins buy it back and burn it. Losses get liquidated.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#e6e7e9">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://now-or-neverr.github.io/margin/">
 <meta property="og:title" content="Margin">
@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://now-or-neverr.github.io/margin/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A SOL price line falling toward a solid black liquidation floor">
+<meta property="og:image:alt" content="A 3D model of the SOL price path above a black liquidation floor">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -22,89 +22,48 @@
 <body class="loading">
 <p id="note">Simulation. The market data is real. The coin, the wallet and the trades are not.</p>
 <p id="motion" hidden>Animations are off on this device. <button type="button">Turn them on</button></p>
+<div class="first">
 <header class="wrap top">
-  <a class="logo" href="#top" aria-label="Margin"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="#000" stroke-width="2.5"/></svg>Margin</a>
-  <nav><a href="#market">Live market</a><a href="#how">How it works</a><a href="#year">Past year</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button></nav>
+  <a class="logo" href="#top" aria-label="Margin"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Margin</a>
+  <nav><a href="#how">How it works</a><a href="#market">Live orders</a><a href="#year">Past year</a><a href="#rules">Rules</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><button id="ca" type="button" hidden></button><a class="btn" href="app.html">Open app</a></nav>
 </header>
 <main id="top">
-  <section class="wrap hero">
-    <div>
+  <section class="hero">
+    <canvas id="hero" role="img" aria-label="A 3D model of the open trade: the real SOL price path between a glass take profit ceiling and a black liquidation floor"></canvas>
+    <svg id="chart" role="img" aria-label="SOL price between the take profit line and the liquidation line"></svg>
+    <div class="wrap lead">
       <h1>A coin with one trade always open.</h1>
       <p class="sub">Creator fees hold a <span data-r="lev"></span>x long on SOL. When it wins, the profit buys the coin and burns it. When it loses, the stake is gone and it starts again.</p>
+      <p class="acts"><a class="btn" href="app.html">Open app</a><a class="btn quiet" href="#how">See how it works</a></p>
+      <div class="pnl"><span id="plabel">Open profit</span><strong id="pnl">–</strong><span id="pstake"></span></div>
     </div>
-    <div class="pnl">
-      <span id="plabel">Open profit</span>
-      <strong id="pnl">–</strong>
-      <span id="pstake"></span>
-    </div>
-  </section>
-
-  <div class="stage">
-    <svg id="chart" role="img" aria-label="SOL price between the take profit line and the liquidation line"></svg>
     <div id="end" aria-live="polite"><b></b><span></span></div>
-  </div>
-  <div class="wrap ctl"><span id="clock">Getting the SOL price…</span></div>
-
-  <section class="wrap" id="flow" aria-label="Where the money is right now">
-    <div class="pipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <ol>
-      <li><span>Creator fees</span><b id="f1">–</b><small>collected so far (assumed)</small></li>
-      <li><span>Wallet</span><b id="f2">–</b><small>ready for the next trade</small></li>
-      <li><span>Stake</span><b id="f3">–</b><small>on the open trade</small></li>
-      <li><span>Position</span><b id="f4">–</b><small>of SOL, at <span data-r="lev"></span>x</small></li>
-      <li><span>SOL</span><b id="f5">–</b><small id="f5s"></small></li>
-      <li><span>Burned</span><b id="f6">–</b><small id="f6s"></small></li>
-    </ol>
+    <div class="wrap ctl"><span id="clock">Getting the SOL price…</span><span class="legend">Each falling or rising cube is a real trade.</span></div>
   </section>
-
-  <section class="wrap ends">
-    <div><h2>If it wins</h2><b id="w1"></b><p id="w2"></p></div>
-    <div><h2>If it's liquidated</h2><b id="l1"></b><p id="l2"></p></div>
-  </section>
-
-  <section id="market">
-    <div class="wrap">
-      <div class="mh"><h2>What this trade is up against</h2><p>Real SOL markets, live in your browser.</p></div>
-      <dl class="stats">
-        <div><dt>SOL, 24 hours</dt><dd id="chg">–</dd></div>
-        <div><dt>High to low, 24 hours</dt><dd id="rng">–</dd></div>
-        <div><dt>Open SOL positions</dt><dd id="oi">–</dd></div>
-        <div><dt>Futures traded, 24 hours</dt><dd id="hvol">–</dd></div>
-      </dl>
-      <div class="pane">
-        <h3>The orders in the way</h3>
-        <p id="dsay">Reading the order book.</p>
-        <div class="two"><div><b id="bids">–</b><span><i class="k full"></i>of buy orders before liquidation</span></div><div><b id="asks">–</b><span><i class="k hatch"></i>of sell orders before take profit</span></div></div>
-        <canvas id="depth" role="img" aria-label="Buy and sell orders on Coinbase between the liquidation and take profit prices"></canvas>
-      </div>
-      <div class="pane">
-        <h3>Every SOL trade, as it happens</h3>
-        <p>The last 90 seconds on Coinbase. Taller means bigger.</p>
-        <div class="two"><div><b id="tbuy">–</b><span><i class="k line"></i>bought</span></div><div><b id="tsell">–</b><span><i class="k full"></i>sold</span></div></div>
-        <canvas id="tape" role="img" aria-label="Live SOL trades on Coinbase, buys above the line and sells below"></canvas>
-      </div>
-      <div class="pair">
-        <div class="pane">
-          <h3>What it costs to wait</h3>
-          <p>Funding on Hyperliquid, every hour for 20 days. White above the line means longs pay.</p>
-          <div class="two"><div><b id="fday">–</b><span id="fdir">a day to stay open</span></div></div>
-          <canvas id="fund" role="img" aria-label="Hourly SOL funding rate over the last 20 days"></canvas>
-          <p id="fsay"></p>
-        </div>
-        <div class="pane">
-          <h3>Others who got liquidated</h3>
-          <p id="lsay">Reading liquidations.</p>
-          <div class="two"><div><b id="llong">–</b><span><i class="k full"></i>of longs</span></div><div><b id="lshort">–</b><span><i class="k line"></i>of shorts</span></div></div>
-          <canvas id="liqs" role="img" aria-label="Recent SOL liquidations on OKX, shorts above the line and longs below"></canvas>
-          <ul id="lrows"></ul>
-        </div>
-      </div>
-      <p class="src">Coinbase for orders and trades, Hyperliquid for funding, open positions and futures volume, OKX for liquidations. Each covers its own exchange, not the whole market.</p>
+</main>
+</div>
+<div class="body">
+  <section class="wrap now">
+    <div class="ends">
+      <div class="win"><h2>If it wins</h2><b id="w1"></b><p id="w2"></p></div>
+      <div class="lose"><h2>If it's liquidated</h2><b id="l1"></b><p id="l2"></p></div>
+    </div>
+    <div id="flow" aria-label="Where the money is right now">
+      <h2>Where the money is right now</h2>
+      <div class="pipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <ol>
+        <li><span>Creator fees</span><b id="f1">–</b><small>collected so far (assumed)</small></li>
+        <li><span>Wallet</span><b id="f2">–</b><small>ready for the next trade</small></li>
+        <li><span>Stake</span><b id="f3">–</b><small>on the open trade</small></li>
+        <li><span>Position</span><b id="f4">–</b><small>of SOL, at <span data-r="lev"></span>x</small></li>
+        <li><span>SOL</span><b id="f5">–</b><small id="f5s"></small></li>
+        <li><span>Burned</span><b id="f6">–</b><small id="f6s"></small></li>
+      </ol>
     </div>
   </section>
 
   <section id="how">
-    <div class="wrap ruled intro">
+    <div class="wrap intro">
       <h2>How one trade works</h2>
       <p class="sub">Scroll to run an example wallet through a win, then rewind it into a loss.</p>
     </div>
@@ -127,9 +86,28 @@
     </div>
   </section>
 
-  <section class="wrap ruled" id="year">
-    <h2>A year of real days</h2>
-    <p class="sub">What if a trade had opened on each of the last 365 days? Same rules, real SOL prices, simulated trades. Each square is a day.</p>
+  <section id="market">
+    <div class="wrap mh"><h2>The orders between here and the end</h2><p class="sub">This is the real SOL order book on Coinbase, one new row every second. Each column is money waiting at a price. SOL has to eat through one side to finish the trade.</p></div>
+    <canvas id="land" role="img" aria-label="Live 3D landscape of SOL buy and sell orders between the liquidation and take profit prices"></canvas>
+    <div class="wrap">
+      <div class="pane">
+        <div class="two"><div><b id="bids">–</b><span><i class="k full"></i>of buy orders before liquidation</span></div><div><b id="asks">–</b><span><i class="k soft"></i>of sell orders before take profit</span></div></div>
+        <p id="dsay">Reading the order book.</p>
+        <canvas id="depth" role="img" aria-label="Buy and sell orders on Coinbase between the liquidation and take profit prices"></canvas>
+      </div>
+      <dl class="stats">
+        <div><dt>SOL, 24 hours</dt><dd id="chg">–</dd></div>
+        <div><dt>High to low, 24 hours</dt><dd id="rng">–</dd></div>
+        <div><dt>Open SOL positions</dt><dd id="oi">–</dd></div>
+        <div><dt>Futures traded, 24 hours</dt><dd id="hvol">–</dd></div>
+      </dl>
+      <p class="src">Column heights use a square root scale so small orders stay visible. Orders are from Coinbase. Open positions and futures volume are from Hyperliquid. Each covers its own exchange, not the whole market.</p>
+    </div>
+  </section>
+
+  <section class="year" id="year">
+    <div class="wrap"><h2>A year of real days</h2>
+    <p class="sub">What if a trade had opened on each of the last 365 days? Same rules, real SOL prices, simulated trades. Each column is a day, as tall as SOL's price.</p>
     <dl class="stats">
       <div><dt><i class="k line"></i>Won</dt><dd id="ywon">–</dd></div>
       <div><dt><i class="k full"></i>Liquidated</dt><dd id="ylost">–</dd></div>
@@ -137,32 +115,17 @@
       <div><dt>Half ended within</dt><dd id="yhalf">–</dd></div>
       <div><dt>Longest wait</dt><dd id="ylong">–</dd></div>
     </dl>
-    <canvas id="days" role="img"></canvas>
+    <canvas id="days" role="img"></canvas></div>
+    <canvas id="field" role="img"></canvas>
+    <div class="wrap">
     <div class="pair">
       <div><h3 id="yt"></h3><p id="ys"></p><ul class="rows" id="yrows"></ul></div>
       <div><h3>More leverage lost more</h3><p>Average result per $100 staked over the past year, after fees and funding.</p><ul class="rows" id="lvrows"></ul></div>
     </div>
     <p class="src" id="ysrc"></p>
-  </section>
+    </div></section>
 
-  <section class="wrap ruled" id="whatif">
-    <h2>What if SOL moves?</h2>
-    <div class="wi">
-      <label for="mv">SOL moves <output id="mvo" for="mv"></output> from the entry price</label>
-      <input id="mv" type="range" min="-12" max="8" step="0.1" value="2">
-      <p id="wr"></p>
-    </div>
-  </section>
-
-  <section class="wrap ruled" id="trades">
-    <h2>Every trade</h2>
-    <p class="sub" id="ts"></p>
-    <div id="rec" role="img"></div>
-    <div class="tbl" id="tb"></div>
-    <button class="plain" id="more" type="button" hidden>Show all</button>
-  </section>
-
-  <section class="wrap ruled" id="rules">
+  <section class="wrap" id="rules">
     <h2>The rules</h2>
     <dl>
       <div><dt>Creator fees fund it.</dt><dd>They go to one public wallet. Each trade stakes <span data-r="share"></span> of what the wallet has, so one loss can't empty it.</dd></div>
@@ -172,15 +135,22 @@
       <div><dt>What it can't do.</dt><dd>It can't predict SOL. Wins come more often, but a loss costs about twice what a win makes, so over time it has no edge, and trading and funding costs work against it. Tested on the <a href="#year">past year</a> of real prices, the average trade lost money. Its losses are real, and holding the coin gives you no claim on the wallet.</dd></div>
     </dl>
   </section>
-</main>
+  <section class="wrap last"><div><h2>Watch it live</h2><p>Ten exchanges, every trade, liquidations and the Solana network, second by second, around this one trade.</p></div><a class="btn" href="app.html">Open app</a></section>
 <div id="tip" role="status" hidden></div>
 <footer class="wrap"><span>Margin</span><span id="ft">Simulated trades. Not launched.</span></footer>
+</div>
 <script src="sim.js"></script>
 <script src="feed.js"></script>
+<script src="live.js"></script>
 <script src="app.js"></script>
 <script src="market.js"></script>
-<script src="story.js"></script>
+<script src="lib/three.min.js"></script>
 <script src="data/history.js"></script>
+<script src="stage.js"></script>
+<script src="terrain.js"></script>
+<script src="home.js"></script>
+<script src="story.js"></script>
 <script src="year.js"></script>
+<script>Live.bookStream(); Live.exchanges();</script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   let W = 0, H = 0, cell = 0, PH = 0, P = still ? 1 : 0, hot = -1;
 
   function draw() {
-    const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; cell = W / COLS; PH = W < 640 ? 130 : 190; H = PH + 26 + cell * 7 + 24;
+    const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; if (!W) return; cell = W / COLS; PH = W < 640 ? 130 : 190; H = PH + 26 + cell * 7 + 24;
     if (c._h !== H) { c._h = H; c.style.height = H + "px"; } if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
     const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = g.strokeStyle = "#000";
     const n = P * (N + 16), X = i => (i + .5) / 7 * cell, Y = v => 22 + (hi - v) / (hi - lo) * (PH - 34), sq = cell - Math.max(1.5, cell * .16);
@@ -53,6 +53,7 @@
 
   // ---------- the findings ----------
   const mine = D.levels.find(l => l.lev === D.rules.lev), even = 100 / (100 + pnlAt(100, 100, 100 * (1 + D.rules.tp))) * 100;
+  put(wonEl, String(D.won)); put(lostEl, String(D.lost)); $("#field")?.setAttribute("aria-label", `One test trade a day for a year: ${D.won} won, ${D.lost} were liquidated, ${D.open} still open.`);
   put($("#yavg"), p100(mine.avg)); put($("#yhalf"), `${Math.round(D.hours50 / 24 * 10) / 10} days`); put($("#ylong"), `${Math.round(D.longest / 24)} days`);
   c.setAttribute("aria-label", `One test trade a day for a year: ${D.won} won, ${D.lost} were liquidated, ${D.open} still open.`);
   const rate = y => y.won / y.n * 100, beat = D.years.filter(y => rate(y) > even).length;

@@ -1,4 +1,4 @@
-// "How one trade works": a scene driven by scroll position.
+// "How one trade works": a scene driven by scroll position. home.js draws it in 3D; paint() is the flat version for browsers without 3D.
 // paint() is a pure function of T (story time), so it runs backwards as well as
 // forwards. The money is 100 squares that keep their identity from start to end.
 (() => {
@@ -208,17 +208,22 @@
     const ctx = canvas.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); return ctx;
   }
 
+  const make = window.Story3D?.({ RULES, N, STAKE_N, PROFIT_N, NEXT_N, UNIT, STAKE, PROFIT, TP, LIQ, FORK, WIN, LOSS, seg, stagger, hash, valueAt, pnl, money });
+  if (make) root.classList.add("solid");
+
   // Reduced motion: the same scene as one still per step.
   function still() {
     const all = steps.map(s => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); s.append(c); return c; });
-    const draw = () => all.forEach((c, i) => { const w = c.clientWidth, h = c.clientHeight; if (w) paint(fit(c, w, h), w, h, HOLDS[i], { x: 16, y: 16, w: w - 32, h: h - 32 }); });
+    const v = make?.(document.createElement("canvas"));
+    const shot = (c, i) => { const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return; c.width = w * d; c.height = h * d; v.w = w; v.h = h; v.aspect = v.cam.aspect = w / h; v.T = HOLDS[i]; Stage.paint(v, 10, { canvas: c, g: c.getContext("2d"), w, h, d }); };
+    const draw = () => all.forEach((c, i) => { if (v) return shot(c, i); const w = c.clientWidth, h = c.clientHeight; if (w) paint(fit(c, w, h), w, h, HOLDS[i], { x: 16, y: 16, w: w - 32, h: h - 32 }); });
     document.fonts.ready.then(draw); addEventListener("resize", draw);
   }
 
   function run() {
   root.classList.add("live");
   const track = root.querySelector(".track"), stage = root.querySelector(".scene"), canvas = stage.querySelector("canvas"), nav = [...root.querySelectorAll(".steps button")];
-  let W = 0, H = 0, box = null, T = -1, raf = 0, last = 0, seen = false, slow = 0;
+  const v = make?.(canvas); let W = 0, H = 0, box = null, T = -1, raf = 0, last = 0, seen = false, slow = 0;
 
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight;
@@ -238,7 +243,7 @@
     // Follow the scroll with a little weight, so wheel steps read as one movement.
     T = T < 0 ? goal : T + (goal - T) * (1 - Math.exp(-dt / 110));
     if (Math.abs(goal - T) < 0.0008) T = goal;
-    paint(fit(canvas, W, H), W, H, T, box);
+    if (v) { v.T = T; v.poke(); } else paint(fit(canvas, W, H), W, H, T, box);
     steps.forEach((s, i) => {
       const a = i ? seg(T, STARTS[i], STARTS[i] + 0.14) : 1, b = i < steps.length - 1 ? seg(T, STARTS[i + 1] - 0.12, STARTS[i + 1]) : 0;
       s.style.opacity = a * (1 - b); s.style.transform = `translateY(${(1 - a) * 22 - b * 22}px)`;

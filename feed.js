@@ -13,7 +13,7 @@
       try {
         const r = await fetch(`${REST}?${q}`, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
-        return (await r.json()).map(([t, low, high, open, close]) => ({ t, low, high, open, close }));
+        return (await r.json()).map(([t, low, high, open, close, v]) => ({ t, low, high, open, close, v }));
       } catch (e) { if (i === 3) throw e; await wait(600 * 2 ** i); }
     }
   }
@@ -36,7 +36,7 @@
       const h = Math.floor(t / HOUR) * HOUR, c = hours.get(h);
       if (c) { c.close = price; c.high = Math.max(c.high, price); c.low = Math.min(c.low, price); }
       else { hours.set(h, { t: h, open: price, high: price, low: price, close: price }); rebuild(); }
-      feed.at = Date.now();
+      feed.at = Date.now(); feed.onPrice?.(price);
     }
 
     // Candles are the record; live ticks only fill in what has happened since.

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin app</title>
+<meta name="description" content="The open trade and the real SOL market around it, live.">
+<meta name="theme-color" content="#141517">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://now-or-neverr.github.io/margin/app.html">
+<meta property="og:title" content="Margin app">
+<meta property="og:description" content="One simulated trade and the real SOL market around it, live.">
+<meta property="og:image" content="https://now-or-neverr.github.io/margin/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+<script>if (matchMedia("(prefers-reduced-motion:reduce)").matches) { let on; try { on = localStorage.motion === "on"; } catch {} if (!on) document.documentElement.classList.add("still"); }</script>
+</head>
+<body class="app loading">
+<header class="bar">
+  <a class="logo" href="index.html" aria-label="Margin, back to the main page"><svg viewBox="3 4 26 25" aria-hidden="true"><path d="M3 4h26v3H3zM3 21h26v8H3z" fill="currentColor"/><path d="M3 17l7-5 6 4 7-6 6 3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Margin</a>
+  <nav aria-label="Sections"><a href="#position">Trade</a><a href="#live">Live</a><a href="#orders">Orders</a><a href="#risk">Risk</a><a href="#venues">Exchanges</a><a href="#network">Solana</a><a href="#history">History</a></nav>
+  <span id="clock">Getting the SOL price…</span>
+</header>
+<p id="note">Simulation. The market data is real. The coin, the wallet and the trades are not.</p>
+<p id="motion" hidden>Animations are off on this device. <button type="button">Turn them on</button></p>
+
+<main>
+<section class="core" id="position">
+  <canvas id="core" role="img" aria-label="Live 3D landscape of the SOL order book between liquidation and take profit, with the open trade in front"></canvas>
+  <div class="hud" id="pos">
+    <h1 id="ptitle">Open trade</h1>
+    <strong id="ppnl">–</strong><span id="proi"></span>
+    <div class="gauge" id="gauge" role="img"><i></i><u></u></div>
+    <div class="gl"><span id="gl1"></span><span id="gl2"></span></div>
+  </div>
+  <dl class="hud right">
+    <div><dt>SOL on Coinbase</dt><dd id="px">–</dd></div>
+    <div><dt>Trades, last minute</dt><dd id="tpm">–</dd></div>
+    <div><dt>Live updates a second</dt><dd id="mps2">–</dd></div>
+  </dl>
+  <p class="cap">The real SOL order book. A new row every second, taller where more money is waiting. Falling cubes are real trades on ten exchanges.</p>
+</section>
+<div class="grid">
+  <dl class="strip">
+    <div><dt>24 hours</dt><dd id="chg">–</dd></div>
+    <div><dt>24h high to low</dt><dd id="rng">–</dd></div>
+    <div><dt>Market cap</dt><dd id="mcap">–</dd></div>
+    <div><dt>Open on <span id="oin">5</span> exchanges</dt><dd id="oisum">–</dd></div>
+    <div><dt>Futures volume, 24h</dt><dd id="fvol">–</dd></div>
+    <div><dt>Funding an hour</dt><dd id="fnow">–</dd></div>
+    <div><dt>Next funding</dt><dd id="fnext">–</dd></div>
+  </dl>
+
+  <section class="pane w6" id="live">
+    <h2>Buyers against sellers</h2><p>The last minute on ten exchanges. Each cube is a trade over $1,000.</p>
+    <canvas class="model" id="scale" role="img" aria-label="A 3D balance weighing SOL bought against SOL sold in the last minute"></canvas>
+  </section>
+  <section class="pane w6">
+    <h2>Ten exchanges, one price</h2><p>How far each one is from the middle, in percent. Pale is spot, grey is futures.</p>
+    <canvas class="model" id="ten" role="img" aria-label="3D model of ten exchanges' SOL prices above and below the middle price"></canvas>
+  </section>
+  <section class="pane w8">
+    <h2>Price, second by second</h2><p>The thick line is the middle of ten exchanges. The thin ones are each exchange.</p>
+    <canvas id="sec" role="img" aria-label="SOL price on ten exchanges over the last five minutes"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>The last minute</h2>
+    <dl class="kv" id="pulse"></dl>
+  </section>
+
+  <section class="pane w8">
+    <div class="ph"><h2>SOL and every trade</h2><div class="seg" id="ranges" role="group" aria-label="Chart range"></div></div>
+    <p id="ohlc">&nbsp;</p>
+    <canvas id="candles" role="img" aria-label="SOL candles with each simulated trade's take profit and liquidation levels"></canvas>
+    <p class="key"><span><i class="k line"></i>Price up, or trade won</span><span><i class="k full"></i>Price down, or trade liquidated</span><span>Boxes run from liquidation to take profit</span></p>
+  </section>
+  <section class="pane w4" id="posmore">
+    <h2>The position</h2>
+    <dl class="kv" id="pkv"></dl>
+  </section>
+
+  <section class="pane w12" id="flow" aria-label="Where the money is right now">
+    <h2>Where the money is</h2>
+    <div class="pipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <ol>
+      <li><span>Creator fees</span><b id="f1">–</b><small>collected so far (assumed)</small></li>
+      <li><span>Wallet</span><b id="f2">–</b><small>ready for the next trade</small></li>
+      <li><span>Stake</span><b id="f3">–</b><small>on the open trade</small></li>
+      <li><span>Position</span><b id="f4">–</b><small>of SOL, at <span data-r="lev"></span>x</small></li>
+      <li><span>SOL</span><b id="f5">–</b><small id="f5s"></small></li>
+      <li><span>Burned</span><b id="f6">–</b><small id="f6s"></small></li>
+    </ol>
+  </section>
+
+  <section class="pane w3" id="orders">
+    <h2>Order book</h2><p id="booksay">Hyperliquid futures, live</p>
+    <div class="ladder" id="ladder"></div>
+    <p id="slip"></p>
+  </section>
+  <section class="pane w3">
+    <h2>Trades</h2><p>Hyperliquid futures, as they happen</p>
+    <div class="prints" id="prints"></div>
+  </section>
+  <section class="pane w6">
+    <h2>The orders in the way</h2><p id="dsay">Reading the order book.</p>
+    <div class="two"><div><b id="bids">–</b><span><i class="k full"></i>of buy orders before liquidation</span></div><div><b id="asks">–</b><span><i class="k hatch"></i>of sell orders before take profit</span></div></div>
+    <canvas id="depth" role="img" aria-label="Buy and sell orders on Coinbase between the liquidation and take profit prices"></canvas>
+  </section>
+
+  <section class="pane w8">
+    <h2>Every spot trade, last 90 seconds</h2><p>Coinbase. Taller means bigger.</p>
+    <div class="two"><div><b id="tbuy">–</b><span><i class="k line"></i>bought</span></div><div><b id="tsell">–</b><span><i class="k full"></i>sold</span></div></div>
+    <canvas id="tape" role="img" aria-label="Live SOL trades on Coinbase, buys above the line and sells below"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Big moves</h2><p>Trades over $25,000 and liquidations over $1,000</p>
+    <ul class="log" id="log"><li class="wait">Waiting for a big one.</li></ul>
+  </section>
+
+  <section class="pane w4" id="risk">
+    <h2>Who charges least to wait</h2><p id="csay">What holding this position costs a day, by exchange</p>
+    <ul class="hb" id="costs"></ul>
+  </section>
+  <section class="pane w8">
+    <h2>What it costs to wait</h2><p>Funding on Hyperliquid, every hour for 20 days. Above the line, longs pay.</p>
+    <div class="two"><div><b id="fday">–</b><span id="fdir">a day to stay open</span></div></div>
+    <canvas id="fund" role="img" aria-label="Hourly SOL funding rate over the last 20 days"></canvas>
+    <p id="fsay"></p>
+  </section>
+
+  <section class="pane w6">
+    <h2>How far SOL moves in a day</h2><p id="msay">Reading 90 days of prices.</p>
+    <canvas id="moves" role="img" aria-label="SOL's daily high to low range for 90 days"></canvas>
+  </section>
+  <section class="pane w6">
+    <h2>Others who got liquidated</h2><p id="lsay">Reading liquidations.</p>
+    <div class="two"><div><b id="llong">–</b><span><i class="k full"></i>of longs</span></div><div><b id="lshort">–</b><span><i class="k line"></i>of shorts</span></div></div>
+    <canvas id="liqs" role="img" aria-label="Recent SOL liquidations on OKX, shorts above the line and longs below"></canvas>
+    <ul id="lrows"></ul>
+  </section>
+
+  <section class="pane w6" id="venues">
+    <h2>SOL on ten exchanges</h2><p id="vsay">Reading prices.</p>
+    <div class="scroll"><table id="vt"><thead><tr><th>Exchange</th><th>Type</th><th>Price</th><th>Against Coinbase</th><th>24h volume</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="pane w6">
+    <h2>The same trade on other coins</h2><p>The eight biggest futures markets on Hyperliquid. The last column is a 10x long opened 24 hours ago, before fees and ignoring dips on the way.</p>
+    <div class="scroll"><table id="pt"><thead><tr><th>Coin</th><th>Price</th><th>24 hours</th><th>Open positions</th><th>Funding a day</th><th>10x long</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="pane w4">
+    <h2>SOL against bitcoin and ether</h2><p id="bsay">Reading prices.</p>
+    <canvas id="beta" role="img" aria-label="Change in SOL, bitcoin and ether over recent days"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Fear and greed</h2><p>Crypto market mood, 0 is fear and 100 is greed</p>
+    <div class="two"><div><b id="fg">–</b><span id="fgs"></span></div></div>
+    <canvas id="mood" role="img" aria-label="Crypto fear and greed index for 30 days"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Burned against lost</h2><p>Simulated, since the first trade</p>
+    <div class="two"><div><b id="eb">–</b><span><i class="k line"></i>burned</span></div><div><b id="el">–</b><span><i class="k full"></i>lost</span></div></div>
+    <canvas id="score" role="img" aria-label="Running total of profit burned and stakes lost in the simulation"></canvas>
+  </section>
+
+  <section class="pane w12" id="network">
+    <h2>Solana, slot by slot</h2><p>Each cube is a slot, the moment the network announces it. The shade changes every four slots, when another validator takes its turn.</p>
+    <canvas class="model low" id="chain" role="img" aria-label="Live 3D chain of Solana slots"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Solana right now</h2><p id="nsay">Transactions a second, last hour</p>
+    <div class="two"><div><b id="tps">–</b><span>a second</span></div><div><b id="slot">–</b><span>latest slot</span></div></div>
+    <canvas id="tpsc" role="img" aria-label="Solana transactions per second over the last hour"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Money held in Solana apps</h2><p>Last 180 days, from DefiLlama</p>
+    <div class="two"><div><b id="tvl">–</b><span id="tvls"></span></div></div>
+    <canvas id="tvlc" role="img" aria-label="Value locked in Solana apps over the last 180 days"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Trading on Solana</h2><p>Where a coin like this would trade</p>
+    <dl class="kv" id="nkv"></dl>
+  </section>
+
+  <section class="pane w4" id="whatif">
+    <h2>What if SOL moves?</h2>
+    <label for="mv">SOL moves <output id="mvo" for="mv"></output> from the entry price</label>
+    <input id="mv" type="range" min="-12" max="8" step="0.1" value="2">
+    <p id="wr"></p>
+    <dl class="kv" id="outcomes"></dl>
+  </section>
+  <section class="pane w8" id="history">
+    <h2>Every trade</h2><p id="ts"></p>
+    <div id="rec" role="img"></div>
+    <div class="tbl" id="tb"></div>
+    <button class="plain" id="more" type="button" hidden>Show all</button>
+  </section>
+  <section class="pane w12" id="incoming">
+    <h2>How fast it's coming in</h2><p>Live updates your browser is receiving right now, by source, each second</p>
+    <div class="rate"><div class="two"><div><b id="mps">–</b><span>updates a second</span></div></div><canvas id="rate" role="img" aria-label="Live updates a second over the last 90 seconds"></canvas><ul id="feeds"></ul></div>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <ul id="srcs" aria-label="Data sources"></ul>
+  <p>Each source covers its own exchange, not the whole market. Fear and greed index by Alternative.me. Market cap by CoinGecko. Funding for Binance as reported by Hyperliquid.</p>
+  <p><a href="index.html#how">How it works</a><a href="index.html#year">Past year</a><a href="index.html#rules">Rules</a><span id="ft">Simulated trades. Not launched.</span></p>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script src="sim.js"></script>
+<script src="feed.js"></script>
+<script src="live.js"></script>
+<script src="app.js"></script>
+<script src="market.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="stage.js"></script>
+<script src="terrain.js"></script>
+<script src="terminal.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
