@@ -160,10 +160,10 @@
     ws.onopen = () => { for (const type of ["l2Book", "trades", "activeAssetCtx"]) ws.send(JSON.stringify({ method: "subscribe", subscription: { type, coin: "SOL" } })); follow(); };
     ws.onmessage = e => {
       last = Date.now(); const m = JSON.parse(e.data);
-      if (m.channel === "l2Book") { bookMsg = m.data; const [b, a] = m.data.levels; if (b[0] && a[0]) Live.price("Hyperliquid", (+b[0].px + +a[0].px) / 2); }
+      if (m.channel === "l2Book") { bookMsg = m.data; const [b, a] = m.data.levels; if (b[0] && a[0]) Live.price("Hyperliquid", (+b[0].px + +a[0].px) / 2); const q = l => l.map(x => [x.px, x.sz]); Live.full("Hyperliquid", q(b), q(a)); }
       if (m.channel === "trades") { recent = [...m.data].sort((a, b) => b.time - a.time).concat(recent).slice(0, 20); printsNew = true; for (const t of m.data) if (t.time > opened) Live.trade("Hyperliquid", +t.px, +t.sz, t.side === "B", t.time); }
       if (m.channel === "activeAssetCtx" && m.data.coin !== "SOL") perpLive(m.data.coin, m.data.ctx);
-      if (m.channel === "activeAssetCtx" && m.data.coin === "SOL") { perpLive("SOL", m.data.ctx); hlRate = +m.data.ctx.funding; venue.hl = { px: +m.data.ctx.markPx, vol: +m.data.ctx.dayNtlVlm, oi: m.data.ctx.openInterest * m.data.ctx.markPx, rate: hlRate, hours: 1 }; }
+      if (m.channel === "activeAssetCtx" && m.data.coin === "SOL") { perpLive("SOL", m.data.ctx); hlRate = +m.data.ctx.funding; Kit.rate = hlRate; venue.hl = { px: +m.data.ctx.markPx, vol: +m.data.ctx.dayNtlVlm, oi: m.data.ctx.openInterest * m.data.ctx.markPx, rate: hlRate, hours: 1 }; }
       if (m.channel !== "pong" && m.channel !== "subscriptionResponse") { Live.hit("Hyperliquid"); Kit.ok.Hyperliquid = last; delete Kit.bad.Hyperliquid; for (const c of [ladder, prints]) c.closest(".pane").classList.remove("down"); }
     };
     ws.onclose = () => { clearInterval(dog); Kit.bad.Hyperliquid = Date.now(); for (const c of [ladder, prints]) { const q = c.closest(".pane"); q.dataset.down = "Can't reach Hyperliquid right now. Trying again."; q.classList.add("down"); } setTimeout(stream, 3000); };
@@ -237,7 +237,7 @@
   }
 
   // ---------- the biggest futures markets ----------
-  let perps = [];
+  let perps = []; Kit.perps = () => perps;
   const perpLive = (n, c) => { const p = perps.find(q => q.n === n); if (p) { Object.assign(p, { px: +c.markPx, was: +c.prevDayPx, oi: c.openInterest * c.markPx, f: c.funding * 24 }); p.new = true; } };
   async function loadPerps() {
     const [meta, ctx] = await get(HL, { type: "metaAndAssetCtxs" });

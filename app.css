@@ -35,7 +35,7 @@ html:has(.app){scroll-padding-top:76px;background:#141517}
 .app .pane #depth{display:block;min-height:250px;height:0;background:none}.app .pane #liqs{min-height:110px;flex-basis:110px}
 .app .pane #sec{min-height:300px}
 /* Models run to the edge of their panel and share its colour */
-.app .pane .model{flex:none;width:calc(100% + 48px);height:380px;margin:8px -24px -24px;border-radius:0 0 var(--r) var(--r)}.app .pane .model.low{height:230px}
+.app .pane .model{flex:none;width:calc(100% + 48px);height:380px;margin:8px -24px -24px;border-radius:0 0 var(--r) var(--r)}.app .pane .model.low{height:230px}.app .pane .model.wide{height:440px}
 .app .pane.down>*:not(h2){display:none}
 
 .app .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--card);border-radius:var(--r);padding:16px 10px}
@@ -71,7 +71,7 @@ html:has(.app){scroll-padding-top:76px;background:#141517}
 .log{list-style:none;padding:0;margin-top:12px}
 .log li{display:grid;grid-template-columns:74px 1fr auto;gap:12px;padding:7px 0;color:var(--dim)}.log li+li{border-top:1px solid var(--line)}
 .log b{color:#fff;font-weight:500}.log .wait{display:block}
-@keyframes flash{from,25%{background:#f0f1f2;color:#17181a}}
+@keyframes flash{from,25%{background:#474b51;color:#fff}}
 .log .new,#lrows .new{animation:flash 2.2s ease-out}
 #lrows{list-style:none;padding:0;margin-top:14px;font-size:14px}
 #lrows li{display:grid;grid-template-columns:86px 60px 1fr auto;gap:12px;padding:6px 0;border-top:1px solid var(--line);color:var(--dim)}
@@ -133,7 +133,7 @@ output{display:inline-block;font-weight:600;min-width:3.6em;text-align:center}
   .app .bar{gap:14px;padding:0 18px}.app .bar nav{display:none}.app #clock{white-space:normal;text-align:right;font-size:13px;line-height:1.3}
   .core{height:auto;min-height:0;padding:16px 18px;display:flex;flex-direction:column}.hud,.cap{position:static;width:auto}.hud.right{order:3;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}.hud.right div+div{margin:0}.hud dt{font-size:13px;min-height:2.8em;display:flex;align-items:end}.hud dd{font-size:21px}
   #core{position:static;order:2;width:calc(100% + 36px);height:310px;margin:0 -18px}.cap{order:4;margin-top:14px}
-  .app .pane{padding:18px 18px 20px}.app .pane .model{width:calc(100% + 36px);margin:8px -18px -20px;height:290px}.app .pane .model.low{height:190px}
+  .app .pane{padding:18px 18px 20px}.app .pane .model{width:calc(100% + 36px);margin:8px -18px -20px;height:290px}.app .pane .model.low{height:190px}.app .pane .model.wide{height:300px}
   .app .strip{grid-template-columns:1fr 1fr;padding:16px 4px}.app .pane #candles{min-height:340px;flex-basis:340px}
   .seg button{height:40px;padding:0 10px}.prints div:nth-child(n+14){display:none}#feeds{columns:1}
   table{font-size:13px}th,td{padding-left:10px}

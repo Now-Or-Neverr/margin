@@ -61,6 +61,10 @@
     <h2>Ten exchanges, one price</h2><p>How far each one is from the middle, in percent. Pale is spot, grey is futures.</p>
     <canvas class="model" id="ten" role="img" aria-label="3D model of ten exchanges' SOL prices above and below the middle price"></canvas>
   </section>
+  <section class="pane w12">
+    <h2>Where SOL is trading</h2><p>Ten exchanges, a new row every second for 40 seconds. Taller means more money traded. Paler means more of it was buying. The totals cover the last minute.</p>
+    <canvas class="model wide" id="floor" role="img" aria-label="Live 3D view of SOL trading volume on ten exchanges over the last 40 seconds"></canvas>
+  </section>
   <section class="pane w8">
     <h2>Price, second by second</h2><p>The thick line is the middle of ten exchanges. The thin ones are each exchange.</p>
     <canvas id="sec" role="img" aria-label="SOL price on ten exchanges over the last five minutes"></canvas>
@@ -109,6 +113,14 @@
     <canvas id="depth" role="img" aria-label="Buy and sell orders on Coinbase between the liquidation and take profit prices"></canvas>
   </section>
 
+  <section class="pane w6">
+    <h2>The cost of getting out</h2><p id="sellsay">Reading order books on eight exchanges.</p>
+    <canvas class="model" id="exit" role="img" aria-label="3D towers comparing what selling the whole position would cost on eight exchanges"></canvas>
+  </section>
+  <section class="pane w6">
+    <h2>Forced out</h2><p>Each block is a real SOL liquidation on OKX or Bybit. Longs are pale and in front, shorts are grey. New ones drop in as they happen. Heights use a square root scale.</p>
+    <canvas class="model" id="pit" role="img" aria-label="3D timeline of recent SOL liquidations"></canvas>
+  </section>
   <section class="pane w8">
     <h2>Every spot trade, last 90 seconds</h2><p>Coinbase. Taller means bigger.</p>
     <div class="two"><div><b id="tbuy">–</b><span><i class="k line"></i>bought</span></div><div><b id="tsell">–</b><span><i class="k full"></i>sold</span></div></div>
@@ -119,6 +131,14 @@
     <ul class="log" id="log"><li class="wait">Waiting for a big one.</li></ul>
   </section>
 
+  <section class="pane w8">
+    <h2>Who else is long</h2><p id="crowdsay">Counting accounts on Bybit.</p>
+    <canvas class="model" id="crowd" role="img" aria-label="3D crowd of one hundred figures showing how many SOL traders are long and short"></canvas>
+  </section>
+  <section class="pane w4">
+    <h2>Right now</h2>
+    <dl class="kv" id="signals"></dl>
+  </section>
   <section class="pane w4" id="risk">
     <h2>Who charges least to wait</h2><p id="csay">What holding this position costs a day, by exchange</p>
     <ul class="hb" id="costs"></ul>
@@ -141,12 +161,20 @@
     <ul id="lrows"></ul>
   </section>
 
+  <section class="pane w6">
+    <h2>The same trade on eight coins</h2><p>A 10x long on each, opened 24 hours ago, before fees and ignoring dips on the way. The black base is liquidation and the top is take profit.</p>
+    <canvas class="model" id="lifts" role="img" aria-label="Eight 3D lifts showing how the same 10x trade would be doing on the eight biggest coins"></canvas>
+  </section>
+  <section class="pane w6">
+    <h2>Is it just SOL?</h2><p>How the biggest coins have moved over the last five minutes. Right is up, left is down.</p>
+    <canvas class="model" id="race" role="img" aria-label="3D race track of eight coins by their price change over the last five minutes"></canvas>
+  </section>
   <section class="pane w6" id="venues">
     <h2>SOL on ten exchanges</h2><p id="vsay">Reading prices.</p>
     <div class="scroll"><table id="vt"><thead><tr><th>Exchange</th><th>Type</th><th>Price</th><th>Against Coinbase</th><th>24h volume</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="pane w6">
-    <h2>The same trade on other coins</h2><p>The eight biggest futures markets on Hyperliquid. The last column is a 10x long opened 24 hours ago, before fees and ignoring dips on the way.</p>
+    <h2>Those coins in numbers</h2><p>The eight biggest futures markets on Hyperliquid. The last column is a 10x long opened 24 hours ago, before fees and ignoring dips on the way.</p>
     <div class="scroll"><table id="pt"><thead><tr><th>Coin</th><th>Price</th><th>24 hours</th><th>Open positions</th><th>Funding a day</th><th>10x long</th></tr></thead><tbody></tbody></table></div>
   </section>
 
@@ -220,5 +248,6 @@
 <script src="terrain.js"></script>
 <script src="terminal.js"></script>
 <script src="deck.js"></script>
+<script src="floor.js"></script>
 </body>
 </html>

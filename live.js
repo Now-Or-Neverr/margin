@@ -67,7 +67,7 @@ const Live = (() => {
     }, { ping: () => "ping" });
     open("Bybit", "wss://stream.bybit.com/v5/public/linear", { op: "subscribe", args: ["tickers.SOLUSDT", "publicTrade.SOLUSDT", "allLiquidation.SOLUSDT"] }, m => {
       if (!m.topic) return false; const d = m.data;
-      if (m.topic.startsWith("tickers")) { const p = px.Bybit || {}, b = +(d.bid1Price || p.b), a = +(d.ask1Price || p.a), more = { b, a }; if (d.turnover24h) more.vol = +d.turnover24h; if (d.openInterestValue) more.oi = +d.openInterestValue; if (d.fundingRate) more.rate = +d.fundingRate; if (d.fundingIntervalHour) more.hours = +d.fundingIntervalHour; price("Bybit", (a + b) / 2, more); }
+      if (m.topic.startsWith("tickers")) { const p = px.Bybit || {}, b = +(d.bid1Price || p.b), a = +(d.ask1Price || p.a), more = { b, a }; if (d.turnover24h) more.vol = +d.turnover24h; if (d.singleOpenInterestValue) more.oi = +d.singleOpenInterestValue; /* openInterestValue counts both sides */ if (d.fundingRate) more.rate = +d.fundingRate; if (d.fundingIntervalHour) more.hours = +d.fundingIntervalHour; price("Bybit", (a + b) / 2, more); }
       else if (m.topic.startsWith("publicTrade")) for (const t of d) trade("Bybit", +t.p, +t.v, t.S === "Buy", t.T);
       else for (const l of d) say("liq", "Bybit", +l.p, +l.v, l.S === "Buy", l.T);
     }, { ping: () => '{"op":"ping"}' });
@@ -82,10 +82,36 @@ const Live = (() => {
     });
   }
 
+  // ---------- buy orders on eight exchanges, to see what selling would cost ----------
+  const rung = {};
+  const full = (name, bids, asks) => { rung[name] = { bid: new Map(bids.map(([p, s]) => [+p, +s])), ask: new Map(asks.map(([p, s]) => [+p, +s])), t: Date.now() }; };
+  const patch = (name, bids, asks) => { const r = rung[name]; if (!r) return; r.t = Date.now(); for (const [m, l] of [[r.bid, bids], [r.ask, asks]]) for (const [p, s] of l) if (+s) m.set(+p, +s); else m.delete(+p); };
+  function ladders() {
+    const kr = l => (l || []).map(x => [x.price, x.qty]), ga = l => l.map(x => [x.p, x.s]);
+    open("Kraken", "wss://ws.kraken.com/v2", { method: "subscribe", params: { channel: "book", symbol: ["SOL/USD"], depth: 100 } }, m => {
+      if (m.channel !== "book") return false; const d = m.data[0]; (m.type === "snapshot" ? full : patch)("Kraken", kr(d.bids), kr(d.asks));
+      // Kraken leaves dropping levels past the hundredth to us
+      const r = rung.Kraken; if (r) for (const [k, dir] of [["bid", -1], ["ask", 1]]) if (r[k].size > 130) r[k] = new Map([...r[k]].sort((a, b) => (a[0] - b[0]) * dir).slice(0, 100));
+    });
+    open("Binance", "wss://data-stream.binance.vision/ws/solusdt@depth20", null, m => { if (!m.bids) return false; full("Binance", m.bids, m.asks); });
+    open("OKX", "wss://ws.okx.com/ws/v5/public", { op: "subscribe", args: [{ channel: "books", instId: "SOL-USDT-SWAP" }] }, m => { if (!m.data) return false; for (const d of m.data) (m.action === "snapshot" ? full : patch)("OKX", d.bids, d.asks); }, { ping: () => "ping" });
+    open("Bybit", "wss://stream.bybit.com/v5/public/linear", { op: "subscribe", args: ["orderbook.200.SOLUSDT"] }, m => { if (!m.topic) return false; (m.type === "snapshot" ? full : patch)("Bybit", m.data.b, m.data.a); }, { ping: () => '{"op":"ping"}' });
+    open("Bitget", "wss://ws.bitget.com/v2/ws/public", { op: "subscribe", args: [{ instType: "USDT-FUTURES", channel: "books", instId: "SOLUSDT" }] }, m => { if (!m.data) return false; (m.action === "snapshot" ? full : patch)("Bitget", m.data[0].bids, m.data[0].asks); }, { ping: () => "ping" });
+    open("Gate", "wss://fx-ws.gateio.ws/v4/ws/usdt", { time: Math.floor(Date.now() / 1000), channel: "futures.order_book", event: "subscribe", payload: ["SOL_USDT", "20", "0"] }, m => { if (m.event !== "all") return false; full("Gate", ga(m.result.bids), ga(m.result.asks)); });
+  }
+  // Sells usd worth into an exchange's buy orders: what it costs against the middle price, and how many price levels it uses.
+  function sell(name, usd) {
+    const r = name === "Coinbase" ? book.ready && { bid: book.bid, ask: book.ask, t: Date.now() } : rung[name]; if (!r || Date.now() - r.t > 30000) return null;
+    let low = Infinity, top = 0; for (const p of r.ask.keys()) if (p < low) low = p; for (const p of r.bid.keys()) if (p > top) top = p; if (!top || low === Infinity) return null;
+    const mid = (top + low) / 2, list = [...r.bid].filter(([p]) => p > mid * 0.97).sort((a, b) => b[0] - a[0]), all = usd / mid; let left = all, got = 0, levels = 0;
+    for (const [p, q] of list) { const n = Math.min(left, q); got += n * p; left -= n; levels++; if (left <= 1e-9) break; }
+    return { cost: Math.max(0, (all - left) * mid - got), levels, short: left > 1e-9 };
+  }
+
   // Solana announces every slot, about two and a half a second.
   function solana() {
     open("Solana", "wss://solana-rpc.publicnode.com", { jsonrpc: "2.0", id: 1, method: "slotSubscribe" }, m => { if (m.method !== "slotNotification") return false; say("slot", m.params.result.slot, Date.now()); }, { quiet: 20000 });
   }
 
-  return { on: (k, f) => hear[k].push(f), px, price, trade, hit, count, seconds, state, book, bins, bookStream, exchanges, solana };
+  return { on: (k, f) => hear[k].push(f), px, price, trade, hit, count, seconds, state, book, bins, bookStream, exchanges, solana, ladders, sell, full };
 })();
